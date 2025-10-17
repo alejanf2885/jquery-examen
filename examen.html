@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <style>
+    .img-details {
+        width: 200px;
+        height: 200px;
+    }
+  </style>
+  <body>
+    <div class="container">
+      <h1>Prctica JQUERY</h1>
+          <div class="details" id="details"></div>
+      <label for="">Selecciona el curso</label>
+      <select name="" id="cursos"></select>
+      <ul id="listAlumno"></ul>
+    
+     
+    </div>
+  </body>
+  <script src="js/jquery-3.7.1.js"></script>
+  <script>
+    const url = "https://apiejemplos.azurewebsites.net/";
+
+    $(document).ready(function () {
+      loadCursos();
+
+      $("#cursos").change(function () {
+        let curso = parseInt($("#cursos").val());
+        searchAlumnosPorAño(curso);
+      });
+    });
+
+    function loadCursos() {
+      let request = "api/Alumnos/Cursos";
+
+      $.ajax({
+        url: url + request,
+        method: "GET",
+        dataType: "json",
+        success: function (data) {
+          $("#cursos").empty();
+          $(data).each((i, año) => {
+            let $option = $("<option>", { text: año });
+
+            $("#cursos").append($option);
+          });
+        },
+      });
+    }
+
+    function searchAlumnosPorAño(año) {
+      let request = "api/Alumnos/FiltrarCurso/" + año;
+
+      $.ajax({
+        url: url + request,
+        method: "GET",
+        dataType: "json",
+        success: function (data) {
+          $("#listAlumno").empty();
+          $(data).each((i, alumno) => {
+            let idAlumno = alumno.idAlumno;
+            let nombre = alumno.nombre;
+            let apellidos = alumno.apellidos;
+
+            let $li = $("<li>");
+            let $nombre = $("<h1>", { text: nombre+ ' '+ apellidos });
+            let $detail = $("<button>", { text: "Detalles" });
+            $detail.click(function () {
+              detailAlumno(idAlumno);
+            });
+
+            $li.append($nombre, $detail);
+            $("#listAlumno").append($li);
+          });
+        },
+      });
+    }
+
+    function detailAlumno(idAlumno) {
+      let request = "api/Alumnos/FindAlumno/" + idAlumno;
+         $('#details').empty()
+      $.ajax({
+        url: url + request,
+        method: "GET",
+        dataType: "json",
+        success: function (data) {
+          $(data).each((i, alumno) => {
+            let idAlumno = alumno.idAlumno;
+            let nombre = alumno.nombre;
+            let apellidos = alumno.apellidos;
+            let imagen = alumno.imagen;
+
+            let $div = $('<div>')
+            let $nombre = $("<h1>", { text: nombre+ ' '+ apellidos });
+           
+            let $img = $("<img>", { text: nombre, src: imagen,});
+            $img.addClass('img-details')
+            let $id = $("<p>", { text: 'idAlumno '+ idAlumno });
+
+            $div.append($nombre,$id,$img)
+            $('#details').append($div)
+
+          });
+        },
+      });
+    }
+  </script>
+</html>
